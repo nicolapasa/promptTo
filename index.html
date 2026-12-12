@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptToInvoice</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="invoice.js"></script>
+  <script defer src="pdf.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="shell top-inner">
+    <a class="brand" href="./"><span aria-hidden="true">▤</span> PromptToInvoice</a>
+    <span class="top-label">Invoice workspace</span>
+  </div></header>
+  <main class="shell">
+    <div class="hero">
+      <h1>Create an invoice</h1>
+      <p>Describe the work, review your draft, and download a PDF.</p>
+    </div>
+    <section class="card composer" aria-labelledby="describe">
+      <div class="section-head"><h2 id="describe">Describe the work</h2><button class="quiet" id="example" type="button">Use an example</button></div>
+      <form id="prompt-form">
+        <label class="sr-only" for="prompt">Work description</label>
+        <textarea id="prompt" rows="3" maxlength="4000" required placeholder="10 hours of consulting for Acme Corp at $120/hour, due in 30 days"></textarea>
+        <div class="prompt-actions"><span>Your description is sent to OpenAI to generate the draft.</span><button class="primary" type="submit">Generate draft <span aria-hidden="true">↗</span></button></div>
+      </form>
+      <p id="generation-status" role="status" hidden></p>
+    </section>
+    <div class="workspace">
+      <section class="card editor" aria-labelledby="editor-title">
+        <div class="section-head"><h2 id="editor-title">Invoice details</h2><span class="badge">Draft</span></div>
+        <form id="invoice-form">
+          <div class="fields">
+            <label>From<input name="sender" required maxlength="120" placeholder="Your business name"></label>
+            <label>Bill to<input name="client" required maxlength="120" placeholder="Client name"></label>
+            <label>Invoice number<input name="number" required maxlength="40"></label>
+            <label>Currency<select name="currency"><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option></select></label>
+            <label>Issue date<input name="issued" type="date" required></label>
+            <label>Due date<input name="due" type="date" required></label>
+          </div>
+          <div class="section-head items-title"><h3>Line items</h3><button class="quiet" id="add-item" type="button">+ Add item</button></div>
+          <div id="items"></div>
+          <div class="fields"><label>Tax (%)<input name="tax" type="number" min="0" max="100" step="0.01" required></label></div>
+          <label>Notes<textarea name="notes" rows="2" maxlength="1000" placeholder="Payment instructions or a note to your client"></textarea></label>
+        </form>
+      </section>
+      <section class="card preview" aria-labelledby="preview-title">
+        <div class="section-head"><h2 id="preview-title">Invoice preview</h2></div>
+        <div id="invoice-preview"></div>
+        <button class="primary download" type="submit" form="invoice-form">Download PDF <span aria-hidden="true">↓</span></button>
+        <p id="download-status" role="status" hidden></p>
+      </section>
+    </div>
+  </main>
+  <template id="item-template">
+    <div class="item">
+      <label class="description">Description<input data-field="description" placeholder="e.g. Consulting" required maxlength="180"></label>
+      <label>Qty<input data-field="quantity" type="number" min="0.001" max="100000" step="0.001" required></label>
+      <label>Rate<input data-field="rate" type="number" min="0" max="1000000" step="0.01" required></label>
+      <button class="remove" type="button" aria-label="Remove item" title="Remove item">×</button>
+    </div>
+  </template>
+</body>
+</html>
